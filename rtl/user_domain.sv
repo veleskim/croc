@@ -55,12 +55,19 @@ module user_domain import user_pkg::*; import croc_pkg::*; #(
   sbr_obi_req_t user_error_obi_req;
   sbr_obi_rsp_t user_error_obi_rsp;
 
+  // SetBitAcc Subordinate Bus
+  sbr_obi_req_t user_setbitacc_obi_req;
+  sbr_obi_rsp_t user_setbitacc_obi_rsp;
+
   // Fanout into more readable signals
   // TODO 3: add the connections with your user_setbitacc signals
-  assign user_error_obi_req              = all_user_sbr_obi_req[UserError];
-  assign all_user_sbr_obi_rsp[UserError] = user_error_obi_rsp;
-  assign user_rom_obi_req                = all_user_sbr_obi_req[UserRom];
-  assign all_user_sbr_obi_rsp[UserRom]   = user_rom_obi_rsp;
+  assign user_error_obi_req                  = all_user_sbr_obi_req[UserError];
+  assign all_user_sbr_obi_rsp[UserError]     = user_error_obi_rsp;
+  assign user_rom_obi_req                    = all_user_sbr_obi_req[UserRom];
+  assign all_user_sbr_obi_rsp[UserRom]       = user_rom_obi_rsp;
+  assign user_setbitacc_obi_req		     = all_user_sbr_obi_req[UserSetBitAcc];
+  assign all_user_sbr_obi_rsp[UserSetBitAcc] = user_setbitacc_obi_rsp;
+
 
   //-----------------------------------------------------------------------------------------------
   // Demultiplex to User Subordinates according to address map
@@ -137,5 +144,15 @@ module user_domain import user_pkg::*; import croc_pkg::*; #(
 
   // TODO 4: instanciate user_setbitacc
 
+  user_setbitacc #(
+     .ObiCfg	( SbrObiCfg ),
+     .obi_req_t ( sbr_obi_req_t ),
+     .obi_rsp_t ( sbr_obi_rsp_t )
+  ) i_user_setbitacc (
+     .clk_i,
+     .rst_ni,
+     .obi_req_i ( user_setbitacc_obi_req ),
+     .obi_rsp_o ( user_setbitacc_obi_rsp )
+  );
 
 endmodule

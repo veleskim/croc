@@ -26,10 +26,10 @@ module user_rom #(
 );
 
   // Define some registers to hold the requests fields
-  logic req_d, req_q; // Request valid
+  logic req_d, req_q, req_qq; // Request valid
   logic we_d, we_q; // Write enable
-  logic [ObiCfg.AddrWidth-1:0] addr_d, addr_q; // Internal address of the word to read
-  logic [ObiCfg.IdWidth-1:0] id_d, id_q; // Id of the request, must be same for the response
+  logic [ObiCfg.AddrWidth-1:0] addr_d, addr_q, addr_qq; // Internal address of the word to read
+  logic [ObiCfg.IdWidth-1:0] id_d, id_q, id_qq; // Id of the request, must be same for the response
 
   // Signals used to create the response
   logic [ObiCfg.DataWidth-1:0] rsp_data; // Data field of the obi response
@@ -44,14 +44,23 @@ module user_rom #(
   always_ff @(posedge (clk_i) or negedge (rst_ni)) begin
     if (!rst_ni) begin
       req_q <= '0;
+      req_qq <= '0;
       id_q <= '0;
+      id_qq <= '0;
       we_q <= '0;
       addr_q <= '0;
+      addr_qq <= '0;
     end else begin
-      req_q <= req_d;
-      id_q <= id_d;
+      req_qq <= req_d;
+      req_q <= req_qq;
+     // req_q <= req_d;
+      id_qq <= id_d;
+      id_q <= id_qq;
+     // id_q <= id_d;
       we_q <= we_d;
-      addr_q <= addr_d;
+    //  addr_q <= addr_d;
+      addr_qq <= addr_d;
+      addr_q <= addr_qq;
     end
   end
 
@@ -67,10 +76,11 @@ module user_rom #(
     if(req_q) begin
       if(~we_q) begin
         case(word_addr)
-          2'h0: rsp_data = 32'h01;
-          2'h1: rsp_data = 32'h02;
-          2'h2: rsp_data = 32'h03;
-          2'h3: rsp_data = 32'h04;
+	// 0000000 564d 7327 4120 4953 0a43 000000a
+          2'h0: rsp_data = 32'h7327564d;  // MV's
+          2'h1: rsp_data = 32'h49534120;  //  ASI
+          2'h2: rsp_data = 32'h00000043;  // C
+          2'h3: rsp_data = 32'h00000000;  //
           default: rsp_data = 32'h0;
         endcase
       end else begin
@@ -82,7 +92,7 @@ module user_rom #(
   // Wire the response
   // A channel
   assign obi_rsp_o.gnt = obi_req_i.req;
-  // R channel:
+  // R channel
   assign obi_rsp_o.rvalid = req_q;
   assign obi_rsp_o.r.rdata = rsp_data;
   assign obi_rsp_o.r.rid = id_q;

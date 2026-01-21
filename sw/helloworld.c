@@ -36,5 +36,18 @@ int main() {
     // TODO : Define USER_ROM_BASE_ADDR in config.h, read eight 32-bit words from
     // the ROM and print them using %x
 
+    char rom_char[32];
+    uint8_t offset = 0x00;
+    for (int i = 0; i < 32; i++)
+    {
+	rom_char[i] = (char) *reg8(ROM_BASE_ADDR, offset);
+	printf("I have read the char %c from the ROM address %x\n", rom_char[i], ROM_BASE_ADDR+offset);	
+	uart_write_flush();
+	offset += 0x1;
+	if (rom_char[i] == '\0')
+		break;
+	
+    } 
+
     return 1;
 }

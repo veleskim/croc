@@ -55,12 +55,36 @@ module user_setbitacc #(
   assign addr_d = obi_req_i.a.addr;
   assign wdata_d = obi_req_i.a.wdata;
 
-
   // TODO 2: Build wdata_cnt, which counts the number of bits set in the previous request's data.
   always_comb
   begin
-      wdata_cnt = 1;
+     wdata_cnt = $countones(wdata_q);
   end
+
+//  logic busy;
+//  logic new_word;
+//  logic [31:0] wdata_sh;
+//  assign new_word = req_q && we_q && (addr_q >= 32'h20001000 && addr_q <= 32'h20002000);
+
+//always_ff @(posedge clk_i) begin
+  //  if (!rst_ni) begin
+    //    wdata_sh  <= 0;
+      //  wdata_cnt <= 0;
+      //  busy      <= 0;
+    //end
+    //else if (new_word && !busy) begin
+      //  wdata_sh  <= wdata_q;
+       // wdata_cnt <= 0;
+      //  busy      <= 1;
+    //end
+    //else if (busy) begin
+      //  if (wdata_sh[0])
+        //    wdata_cnt <= wdata_cnt + 1;
+       // wdata_sh <= wdata_sh >> 1;
+       // if (wdata_sh == 0)  
+         //   busy <= 0;
+    //end
+//end
 
   // Assign the response data
   logic [1:0] word_addr;
@@ -74,6 +98,13 @@ module user_setbitacc #(
 
     if(req_q) begin
       case(word_addr)
+	3'h0: begin
+	  if(we_q) begin
+	    set_bits_accumulator_d = '0;
+	  end else begin
+	    rsp_err = '1;
+	  end
+	end
         3'h1: begin
           if(we_q) begin
             set_bits_accumulator_d = set_bits_accumulator_q + wdata_cnt;
